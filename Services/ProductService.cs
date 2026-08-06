@@ -130,4 +130,33 @@ public Product? ArchiveProduct(Guid id)
     return product;
 }
 
+public Product? AssignSupplier(Guid productId, Guid supplierId)
+{
+    var product = FakeWarehouseStore.Products
+        .FirstOrDefault(p => p.Id == productId);
+
+    if (product == null)
+    {
+        return null;
+    }
+
+    if (product.IsArchived)
+    {
+        return null;
+    }
+
+    var supplier = FakeWarehouseStore.Suppliers
+        .FirstOrDefault(s => s.Id == supplierId);
+
+    if (supplier == null)
+    {
+        return null;
+    }
+
+    product.SupplierId = supplierId;
+
+    return product;
+}
+
+
 }

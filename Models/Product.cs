@@ -23,4 +23,6 @@ public class Product
     public DateTime CreatedAt { get; set; }
 
     public DateTime LastUpdatedAt { get; set; }
+
+    public Guid? SupplierId { get; set; }
 }

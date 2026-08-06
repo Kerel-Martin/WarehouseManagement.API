@@ -216,4 +216,19 @@ public IActionResult GetServerTime(
     });
 }
 
+[HttpPost("{id}/assign-supplier/{supplierId}")]
+public IActionResult AssignSupplier(
+    [FromRoute] Guid id,
+    [FromRoute] Guid supplierId)
+{
+    var product = _productService.AssignSupplier(id, supplierId);
+
+    if (product == null)
+    {
+        return NotFound("Product not found, supplier not found, or product is archived.");
+    }
+
+    return Ok(product);
+}
+
 }
