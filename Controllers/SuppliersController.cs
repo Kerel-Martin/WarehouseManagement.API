@@ -5,6 +5,7 @@ using WarehouseManagement.API.Services;
 
 namespace WarehouseManagement.API.Controllers;
 
+//supplier conntroller
 [ApiController]
 [Route("api/[controller]")]
 public class SuppliersController : ControllerBase
