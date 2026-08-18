@@ -11,4 +11,16 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="Warehouse.Application\Warehouse.Application.csproj" />
+    <ProjectReference Include="Warehouse.Infrastructure\Warehouse.Infrastructure.csproj" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Compile Remove="Warehouse.Domain/**/*.cs" />
+    <Compile Remove="Warehouse.Application/**/*.cs" />
+    <Compile Remove="Warehouse.Infrastructure/**/*.cs" />
+  </ItemGroup>
+
 </Project>

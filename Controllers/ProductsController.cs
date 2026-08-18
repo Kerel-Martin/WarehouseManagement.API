@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using WarehouseManagement.API.Services;
 
+using MediatR;
+using Warehouse.Application.Products.Commands;
+using Warehouse.Application.Products.Queries;
+
 namespace WarehouseManagement.API.Controllers;
 
 using WarehouseManagement.API.Contracts;
@@ -14,42 +18,51 @@ using Microsoft.AspNetCore.Http;
 public class ProductsController : ControllerBase
 {
     private readonly ProductService _productService;
+    private readonly IMediator _mediator;
 
-    public ProductsController(ProductService productService)
+    public ProductsController(ProductService productService,IMediator mediator)
     {
         _productService = productService;
+        _mediator = mediator;
     }
 
     [HttpGet]
-    public IActionResult GetAllProducts([FromQuery] bool onlyAvailable = false)
+    public async Task<IActionResult> GetAllProducts(
+        [FromQuery] bool onlyAvailable = false)
     {
-        var products = _productService.GetAllProducts(onlyAvailable);
+        var query = new ListProductsQuery(onlyAvailable);
+
+        var products = await _mediator.Send(query);
 
         return Ok(products);
     }
 
 
-[HttpGet("search")]
-public IActionResult SearchProducts(
-    [FromQuery] string? name,
-    [FromQuery] string? supplier)
-{
-    if (string.IsNullOrWhiteSpace(name) &&
-        string.IsNullOrWhiteSpace(supplier))
+    [HttpGet("search")]
+    public async Task<IActionResult> SearchProducts(
+        [FromQuery] string? name,
+        [FromQuery] string? supplier)
     {
-        return BadRequest("At least one search parameter is required.");
+        if (string.IsNullOrWhiteSpace(name) &&
+            string.IsNullOrWhiteSpace(supplier))
+        {
+            return BadRequest("At least one search parameter is required.");
+        }
+
+        var query = new SearchProductsQuery(name, supplier);
+
+        var products = await _mediator.Send(query);
+
+        return Ok(products);
     }
 
-    var products = _productService.SearchProducts(name, supplier);
 
-    return Ok(products);
-}
-
-
-    [HttpGet("{id}")]
-public IActionResult GetProductById([FromRoute] Guid id)
+[HttpGet("{id}")]
+public async Task<IActionResult> GetProductById([FromRoute] Guid id)
 {
-    var product = _productService.GetProductById(id);
+    var query = new GetProductByIdQuery(id);
+
+    var product = await _mediator.Send(query);
 
     if (product == null)
     {
@@ -60,118 +73,131 @@ public IActionResult GetProductById([FromRoute] Guid id)
 }
 
 
-[HttpPost]
-public IActionResult CreateProduct([FromBody] CreateProductRequest request)
-{
-    var product = _productService.CreateProduct(request);
 
-    return CreatedAtAction(
-        nameof(GetProductById),
-        new { id = product.Id },
-        product);
-}
 
-[HttpPost("{id}/quantity")]
-public IActionResult UpdateQuantity(
-    [FromRoute] Guid id,
-    [FromBody] UpdateProductQuantityRequest request)
-{
-    if (request.QuantityInStock < 0)
+    [HttpPost]
+    public async Task<IActionResult> CreateProduct(
+        [FromBody] CreateProductRequest request)
     {
-        return BadRequest("Quantity cannot be negative.");
+        var command = new CreateProductCommand(
+            request.Name,
+            request.SKU,
+            request.Description,
+            request.Price,
+            request.QuantityInStock,
+            request.SupplierName,
+            request.ExpiryDate
+        );
+
+        var id = await _mediator.Send(command);
+
+        return CreatedAtAction(
+            nameof(GetProductById),
+            new { id },
+            new { id });
     }
 
-    var product = _productService.UpdateQuantity(
-        id,
-        request.QuantityInStock);
 
-    if (product == null)
+
+
+
+
+    [HttpPost("{id}/quantity")]
+    public async Task<IActionResult> UpdateQuantity(
+        [FromRoute] Guid id,
+        [FromBody] UpdateProductQuantityRequest request)
     {
-        return NotFound();
+        if (request.QuantityInStock < 0)
+        {
+            return BadRequest("Quantity cannot be negative.");
+        }
+
+        var command = new UpdateProductQuantityCommand(
+            id,
+            request.QuantityInStock);
+
+        var product = await _mediator.Send(command);
+
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(product);
     }
 
-    return Ok(product);
-}
-
-[HttpPost("{id}/price")]
-public IActionResult UpdatePrice(
-    [FromRoute] Guid id,
-    [FromBody] UpdateProductPriceRequest request)
-{
-    if (request.Price <= 0)
+    [HttpPost("{id}/price")]
+    public async Task<IActionResult> UpdatePrice(
+        [FromRoute] Guid id,
+        [FromBody] UpdateProductPriceRequest request)
     {
-        return BadRequest("Price must be greater than zero.");
+        if (request.Price <= 0)
+        {
+            return BadRequest("Price must be greater than zero.");
+        }
+
+        var command = new UpdateProductPriceCommand(
+            id,
+            request.Price);
+
+        var product = await _mediator.Send(command);
+
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(product);
     }
 
-    var product = _productService.UpdatePrice(
-        id,
-        request.Price);
-
-    if (product == null)
+    [HttpPost("{id}/image")]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UploadImage(
+        [FromRoute] Guid id,
+        IFormFile image)
     {
-        return NotFound();
+        if (image == null || image.Length == 0)
+        {
+            return BadRequest("No image uploaded.");
+        }
+
+        var extension = Path.GetExtension(image.FileName).ToLower();
+
+        if (extension != ".jpg" && extension != ".png")
+        {
+            return BadRequest("Only JPG and PNG files are allowed.");
+        }
+
+        if (image.Length > 2 * 1024 * 1024)
+        {
+            return BadRequest("Maximum file size is 2 MB.");
+        }
+
+        var fileName = Guid.NewGuid() + extension;
+
+        var command = new UploadProductImageCommand(
+            id,
+            fileName,
+            image.OpenReadStream());
+
+        var productImage = await _mediator.Send(command);
+
+        if (productImage == null)
+        {
+            return NotFound(
+                "Product not found or product is archived.");
+        }
+
+        return Ok(productImage);
     }
-
-    return Ok(product);
-}
-
-[HttpPost("{id}/image")]
-[Consumes("multipart/form-data")]
-public async Task<IActionResult> UploadImage(
-    [FromRoute] Guid id,
-    IFormFile image)
-{
-    var product = _productService.GetProductById(id);
-
-    if (product == null)
-    {
-        return NotFound();
-    }
-
-    if (image == null || image.Length == 0)
-    {
-        return BadRequest("No image uploaded.");
-    }
-
-    var extension = Path.GetExtension(image.FileName).ToLower();
-
-    if (extension != ".jpg" && extension != ".png")
-    {
-        return BadRequest("Only JPG and PNG files are allowed.");
-    }
-
-    if (image.Length > 2 * 1024 * 1024)
-    {
-        return BadRequest("Maximum file size is 2 MB.");
-    }
-
-    var fileName = Guid.NewGuid() + extension;
-
-    var folderPath = Path.Combine(
-        Directory.GetCurrentDirectory(),
-        "wwwroot/uploads");
-
-    var filePath = Path.Combine(folderPath, fileName);
-
-    using (var stream = new FileStream(filePath, FileMode.Create))
-    {
-        await image.CopyToAsync(stream);
-    }
-
-    var productImage = _productService.AddProductImage(
-        id,
-        fileName,
-        "/uploads/" + fileName);
-
-    FakeWarehouseStore.Images.Add(productImage);
-
-    return Ok(productImage);
-}
 
 [HttpDelete("{id}")]
-public IActionResult DeleteProduct([FromRoute] Guid id)
+public async Task<IActionResult> DeleteProduct(
+    [FromRoute] Guid id)
 {
-    var product = _productService.ArchiveProduct(id);
+    var command = new ArchiveProductCommand(id);
+
+    var product = await _mediator.Send(command);
 
     if (product == null)
     {
@@ -217,15 +243,17 @@ public IActionResult GetServerTime(
 }
 
 [HttpPost("{id}/assign-supplier/{supplierId}")]
-public IActionResult AssignSupplier(
+public async Task<IActionResult> AssignSupplier(
     [FromRoute] Guid id,
     [FromRoute] Guid supplierId)
 {
-    var product = _productService.AssignSupplier(id, supplierId);
+    var product = await _mediator.Send(
+        new AssignSupplierToProductCommand(id, supplierId));
 
     if (product == null)
     {
-        return NotFound("Product not found, supplier not found, or product is archived.");
+        return NotFound(
+            "Product not found, supplier not found, or product is archived.");
     }
 
     return Ok(product);
