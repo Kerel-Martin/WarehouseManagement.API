@@ -23,7 +23,7 @@ public class AssignSupplierToProductHandler
         CancellationToken cancellationToken)
     {
         var product = await _productRepository
-            .GetByIdAsync(command.ProductId);
+            .GetByIdAsync(command.ProductId,cancellationToken);
 
         if (product == null)
         {
@@ -31,7 +31,7 @@ public class AssignSupplierToProductHandler
         }
 
         var supplier = await _supplierRepository
-            .GetByIdAsync(command.SupplierId);
+            .GetByIdAsync(command.SupplierId,cancellationToken);
 
         if (supplier == null)
         {
@@ -54,7 +54,7 @@ public class AssignSupplierToProductHandler
             return null;
         }
 
-        await _productRepository.SaveChangesAsync();
+        await _productRepository.SaveChangesAsync(cancellationToken);
 
         return product;
     }

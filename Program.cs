@@ -29,6 +29,7 @@ builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 builder.Services.AddControllers(options =>
     {
         options.Filters.Add<ValidateModelAttribute>();
+        options.Filters.Add<LogActionFilter>();
     })
     .ConfigureApiBehaviorOptions(options =>
     {

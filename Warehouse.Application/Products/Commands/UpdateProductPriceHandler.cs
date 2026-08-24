@@ -20,7 +20,7 @@ public class UpdateProductPriceHandler
         CancellationToken cancellationToken)
     {
         var product = await _productRepository
-            .GetByIdAsync(command.ProductId);
+            .GetByIdAsync(command.ProductId,cancellationToken);
 
         if (product == null)
         {
@@ -40,7 +40,7 @@ public class UpdateProductPriceHandler
             return null;
         }
 
-        await _productRepository.SaveChangesAsync();
+        await _productRepository.SaveChangesAsync(cancellationToken);
 
         return product;
     }

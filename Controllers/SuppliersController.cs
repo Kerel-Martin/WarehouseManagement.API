@@ -6,7 +6,6 @@ using WarehouseManagement.API.Contracts;
 
 namespace WarehouseManagement.API.Controllers;
 
-//supplier conntroller
 [ApiController]
 [Route("api/[controller]")]
 public class SuppliersController : ControllerBase
@@ -18,23 +17,25 @@ public class SuppliersController : ControllerBase
         _mediator = mediator;
     }
 
-
-    // GET: api/suppliers
     [HttpGet]
-    public async Task<IActionResult> GetSuppliers()
+    public async Task<IActionResult> GetSuppliers(
+        CancellationToken cancellationToken = default)
     {
-        var suppliers = await _mediator.Send(new ListSuppliersQuery());
+        var suppliers = await _mediator.Send(
+            new ListSuppliersQuery(),
+            cancellationToken);
 
         return Ok(suppliers);
     }
 
-
-    // GET: api/suppliers/{id}
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetSupplierById(Guid id)
+    public async Task<IActionResult> GetSupplierById(
+        Guid id,
+        CancellationToken cancellationToken = default)
     {
         var supplier = await _mediator.Send(
-            new GetSupplierByIdQuery(id));
+            new GetSupplierByIdQuery(id),
+            cancellationToken);
 
         if (supplier == null)
         {
@@ -44,11 +45,10 @@ public class SuppliersController : ControllerBase
         return Ok(supplier);
     }
 
-
-    // POST: api/suppliers
     [HttpPost]
     public async Task<IActionResult> CreateSupplier(
-        CreateSupplierRequest request)
+        CreateSupplierRequest request,
+        CancellationToken cancellationToken = default)
     {
         var command = new CreateSupplierCommand(
             request.Name,
@@ -56,18 +56,21 @@ public class SuppliersController : ControllerBase
             request.ContactEmail,
             request.PhoneNumber);
 
-        var id = await _mediator.Send(command);
+        var id = await _mediator.Send(
+            command,
+            cancellationToken);
 
         return Ok(new { id });
     }
 
-
-    // DELETE: api/suppliers/{id}
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeactivateSupplier(Guid id)
+    public async Task<IActionResult> DeactivateSupplier(
+        Guid id,
+        CancellationToken cancellationToken = default)
     {
         var result = await _mediator.Send(
-            new DeactivateSupplierCommand(id));
+            new DeactivateSupplierCommand(id),
+            cancellationToken);
 
         if (!result)
         {

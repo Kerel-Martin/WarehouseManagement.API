@@ -17,14 +17,14 @@ public class DeactivateSupplierHandler
         DeactivateSupplierCommand command,
         CancellationToken cancellationToken)
     {
-        var supplier = await _repository.GetByIdAsync(command.Id);
+        var supplier = await _repository.GetByIdAsync(command.Id,cancellationToken);
 
         if (supplier == null)
             return false;
 
         supplier.Deactivate();
 
-        await _repository.SaveChangesAsync();
+        await _repository.SaveChangesAsync(cancellationToken);
 
         return true;
     }

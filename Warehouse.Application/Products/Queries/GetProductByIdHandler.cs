@@ -13,11 +13,12 @@ public class GetProductByIdHandler
     {
         _productRepository = productRepository;
     }
-
     public async Task<Product?> Handle(
         GetProductByIdQuery query,
         CancellationToken cancellationToken)
     {
-        return await _productRepository.GetByIdAsync(query.Id);
+        return await _productRepository.GetByIdAsync(
+            query.Id,
+            cancellationToken);
     }
 }

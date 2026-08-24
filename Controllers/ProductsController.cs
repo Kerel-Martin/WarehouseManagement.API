@@ -4,14 +4,9 @@ using WarehouseManagement.API.Services;
 using MediatR;
 using Warehouse.Application.Products.Commands;
 using Warehouse.Application.Products.Queries;
-
-namespace WarehouseManagement.API.Controllers;
-
 using WarehouseManagement.API.Contracts;
 
-
-using WarehouseManagement.API.Data;
-using Microsoft.AspNetCore.Http;
+namespace WarehouseManagement.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -20,7 +15,9 @@ public class ProductsController : ControllerBase
     private readonly ProductService _productService;
     private readonly IMediator _mediator;
 
-    public ProductsController(ProductService productService,IMediator mediator)
+    public ProductsController(
+        ProductService productService,
+        IMediator mediator)
     {
         _productService = productService;
         _mediator = mediator;
@@ -28,20 +25,21 @@ public class ProductsController : ControllerBase
 
     [HttpGet]
     public async Task<IActionResult> GetAllProducts(
-        [FromQuery] bool onlyAvailable = false)
+        [FromQuery] bool onlyAvailable = false,
+        CancellationToken cancellationToken = default)
     {
         var query = new ListProductsQuery(onlyAvailable);
 
-        var products = await _mediator.Send(query);
+        var products = await _mediator.Send(query, cancellationToken);
 
         return Ok(products);
     }
 
-
     [HttpGet("search")]
     public async Task<IActionResult> SearchProducts(
         [FromQuery] string? name,
-        [FromQuery] string? supplier)
+        [FromQuery] string? supplier,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(name) &&
             string.IsNullOrWhiteSpace(supplier))
@@ -51,33 +49,32 @@ public class ProductsController : ControllerBase
 
         var query = new SearchProductsQuery(name, supplier);
 
-        var products = await _mediator.Send(query);
+        var products = await _mediator.Send(query, cancellationToken);
 
         return Ok(products);
     }
 
-
-[HttpGet("{id}")]
-public async Task<IActionResult> GetProductById([FromRoute] Guid id)
-{
-    var query = new GetProductByIdQuery(id);
-
-    var product = await _mediator.Send(query);
-
-    if (product == null)
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetProductById(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken = default)
     {
-        return NotFound();
+        var query = new GetProductByIdQuery(id);
+
+        var product = await _mediator.Send(query, cancellationToken);
+
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(product);
     }
-
-    return Ok(product);
-}
-
-
-
 
     [HttpPost]
     public async Task<IActionResult> CreateProduct(
-        [FromBody] CreateProductRequest request)
+        [FromBody] CreateProductRequest request,
+        CancellationToken cancellationToken = default)
     {
         var command = new CreateProductCommand(
             request.Name,
@@ -89,7 +86,7 @@ public async Task<IActionResult> GetProductById([FromRoute] Guid id)
             request.ExpiryDate
         );
 
-        var id = await _mediator.Send(command);
+        var id = await _mediator.Send(command, cancellationToken);
 
         return CreatedAtAction(
             nameof(GetProductById),
@@ -97,15 +94,11 @@ public async Task<IActionResult> GetProductById([FromRoute] Guid id)
             new { id });
     }
 
-
-
-
-
-
     [HttpPost("{id}/quantity")]
     public async Task<IActionResult> UpdateQuantity(
         [FromRoute] Guid id,
-        [FromBody] UpdateProductQuantityRequest request)
+        [FromBody] UpdateProductQuantityRequest request,
+        CancellationToken cancellationToken = default)
     {
         if (request.QuantityInStock < 0)
         {
@@ -116,7 +109,7 @@ public async Task<IActionResult> GetProductById([FromRoute] Guid id)
             id,
             request.QuantityInStock);
 
-        var product = await _mediator.Send(command);
+        var product = await _mediator.Send(command, cancellationToken);
 
         if (product == null)
         {
@@ -129,7 +122,8 @@ public async Task<IActionResult> GetProductById([FromRoute] Guid id)
     [HttpPost("{id}/price")]
     public async Task<IActionResult> UpdatePrice(
         [FromRoute] Guid id,
-        [FromBody] UpdateProductPriceRequest request)
+        [FromBody] UpdateProductPriceRequest request,
+        CancellationToken cancellationToken = default)
     {
         if (request.Price <= 0)
         {
@@ -140,7 +134,7 @@ public async Task<IActionResult> GetProductById([FromRoute] Guid id)
             id,
             request.Price);
 
-        var product = await _mediator.Send(command);
+        var product = await _mediator.Send(command, cancellationToken);
 
         if (product == null)
         {
@@ -154,7 +148,8 @@ public async Task<IActionResult> GetProductById([FromRoute] Guid id)
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> UploadImage(
         [FromRoute] Guid id,
-        IFormFile image)
+        IFormFile image,
+        CancellationToken cancellationToken = default)
     {
         if (image == null || image.Length == 0)
         {
@@ -180,7 +175,9 @@ public async Task<IActionResult> GetProductById([FromRoute] Guid id)
             fileName,
             image.OpenReadStream());
 
-        var productImage = await _mediator.Send(command);
+        var productImage = await _mediator.Send(
+            command,
+            cancellationToken);
 
         if (productImage == null)
         {
@@ -191,72 +188,74 @@ public async Task<IActionResult> GetProductById([FromRoute] Guid id)
         return Ok(productImage);
     }
 
-[HttpDelete("{id}")]
-public async Task<IActionResult> DeleteProduct(
-    [FromRoute] Guid id)
-{
-    var command = new ArchiveProductCommand(id);
-
-    var product = await _mediator.Send(command);
-
-    if (product == null)
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteProduct(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken = default)
     {
-        return NotFound();
+        var command = new ArchiveProductCommand(id);
+
+        var product = await _mediator.Send(
+            command,
+            cancellationToken);
+
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(product);
     }
 
-    return Ok(product);
-}
-
-
-
-[HttpGet("server-time")]
-public IActionResult GetServerTime(
-    [FromHeader(Name = "Accept-Language")] string? language)
-{
-    if (string.IsNullOrEmpty(language))
+    [HttpGet("server-time")]
+    public IActionResult GetServerTime(
+        [FromHeader(Name = "Accept-Language")] string? language)
     {
-        language = "en-US";
+        if (string.IsNullOrEmpty(language))
+        {
+            language = "en-US";
+        }
+
+        string formattedDate;
+
+        try
+        {
+            var culture = new System.Globalization.CultureInfo(language);
+
+            formattedDate = DateTime.Now.ToString(
+                "F",
+                culture);
+        }
+        catch
+        {
+            formattedDate = DateTime.Now.ToString(
+                "F",
+                new System.Globalization.CultureInfo("en-US"));
+        }
+
+        return Ok(new
+        {
+            serverTime = formattedDate,
+            language = language
+        });
     }
 
-    string formattedDate;
-
-    try
+    [HttpPost("{id}/assign-supplier/{supplierId}")]
+    public async Task<IActionResult> AssignSupplier(
+        [FromRoute] Guid id,
+        [FromRoute] Guid supplierId,
+        CancellationToken cancellationToken = default)
     {
-        var culture = new System.Globalization.CultureInfo(language);
+        var product = await _mediator.Send(
+            new AssignSupplierToProductCommand(id, supplierId),
+            cancellationToken);
 
-        formattedDate = DateTime.Now.ToString(
-            "F",
-            culture);
+        if (product == null)
+        {
+            return NotFound(
+                "Product not found, supplier not found, or product is archived.");
+        }
+
+        return Ok(product);
     }
-    catch
-    {
-        formattedDate = DateTime.Now.ToString(
-            "F",
-            new System.Globalization.CultureInfo("en-US"));
-    }
-
-    return Ok(new
-    {
-        serverTime = formattedDate,
-        language = language
-    });
-}
-
-[HttpPost("{id}/assign-supplier/{supplierId}")]
-public async Task<IActionResult> AssignSupplier(
-    [FromRoute] Guid id,
-    [FromRoute] Guid supplierId)
-{
-    var product = await _mediator.Send(
-        new AssignSupplierToProductCommand(id, supplierId));
-
-    if (product == null)
-    {
-        return NotFound(
-            "Product not found, supplier not found, or product is archived.");
-    }
-
-    return Ok(product);
-}
-
 }

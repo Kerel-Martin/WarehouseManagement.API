@@ -4,11 +4,17 @@ namespace Warehouse.Domain.Repositories;
 
 public interface ISupplierRepository
 {
-    Task<Supplier?> GetByIdAsync(Guid id);
+    Task<Supplier?> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken);
 
-    Task<List<Supplier>> GetAllAsync();
+    Task<List<Supplier>> GetAllAsync(
+        CancellationToken cancellationToken);
 
-    Task AddAsync(Supplier supplier);
+    Task AddAsync(
+        Supplier supplier,
+        CancellationToken cancellationToken);
 
-    Task SaveChangesAsync();
+    Task SaveChangesAsync(
+        CancellationToken cancellationToken);
 }

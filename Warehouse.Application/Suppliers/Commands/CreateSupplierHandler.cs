@@ -24,8 +24,8 @@ public class CreateSupplierHandler
             command.ContactEmail,
             command.PhoneNumber);
 
-        await _repository.AddAsync(supplier);
-        await _repository.SaveChangesAsync();
+        await _repository.AddAsync(supplier,cancellationToken);
+        await _repository.SaveChangesAsync(cancellationToken);
 
         return supplier.Id;
     }

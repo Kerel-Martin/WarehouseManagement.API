@@ -18,6 +18,6 @@ public class GetSupplierByIdHandler
         GetSupplierByIdQuery query,
         CancellationToken cancellationToken)
     {
-        return await _repository.GetByIdAsync(query.Id);
+        return await _repository.GetByIdAsync(query.Id,cancellationToken);
     }
 }

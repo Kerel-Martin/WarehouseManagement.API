@@ -18,7 +18,7 @@ public class SearchProductsHandler
         SearchProductsQuery query,
         CancellationToken cancellationToken)
     {
-        var products = await _productRepository.GetAllAsync();
+        var products = await _productRepository.GetAllAsync(cancellationToken);
 
         if (!string.IsNullOrWhiteSpace(query.Name))
         {
