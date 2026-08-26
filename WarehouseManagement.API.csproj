@@ -16,11 +16,15 @@
     <ProjectReference Include="Warehouse.Infrastructure\Warehouse.Infrastructure.csproj" />
   </ItemGroup>
 
-
   <ItemGroup>
     <Compile Remove="Warehouse.Domain/**/*.cs" />
     <Compile Remove="Warehouse.Application/**/*.cs" />
     <Compile Remove="Warehouse.Infrastructure/**/*.cs" />
+
+    <Compile Remove="tests\**" />
+    <Content Remove="tests\**" />
+    <EmbeddedResource Remove="tests\**" />
+    <None Remove="tests\**" />
   </ItemGroup>
 
 </Project>

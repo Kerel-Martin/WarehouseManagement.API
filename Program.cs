@@ -1,4 +1,3 @@
-using WarehouseManagement.API.Services;
 using WarehouseManagement.API.Filters;
 using MediatR;
 using Warehouse.Application.Products.Commands;
@@ -11,6 +10,8 @@ using Warehouse.Application.Common;
 using Warehouse.Application.Products.Validators;
 
 using WarehouseManagement.API.Middleware;
+
+using Warehouse.Application.Inventory;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<CreateProductValidator>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>(); // AddScoped : Whenever a class asks for IProductRepository, create/provide a ProductRepository
 builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
 builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
+builder.Services.AddScoped<IStockMovementRepository, StockMovementRepository>();
 
 builder.Services.AddControllers(options =>
     {
@@ -36,12 +38,13 @@ builder.Services.AddControllers(options =>
         options.SuppressModelStateInvalidFilter = true;
     });
 
-builder.Services.AddSingleton<SupplierService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddSingleton<ProductService>();
+
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<InventoryRiskCalculator>();
 
 var app = builder.Build();
 

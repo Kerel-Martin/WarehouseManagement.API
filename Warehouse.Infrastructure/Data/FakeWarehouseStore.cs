@@ -157,4 +157,5 @@ public static class FakeWarehouseStore
             "contact@sandisk.com",
             "+1 888888")
     };
+    public static List<StockMovement> StockMovements { get; set; } = new();
 }

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using WarehouseManagement.API.Services;
+
 
 using MediatR;
 using Warehouse.Application.Products.Commands;
@@ -12,14 +12,13 @@ namespace WarehouseManagement.API.Controllers;
 [Route("api/[controller]")]
 public class ProductsController : ControllerBase
 {
-    private readonly ProductService _productService;
+
     private readonly IMediator _mediator;
 
     public ProductsController(
-        ProductService productService,
         IMediator mediator)
     {
-        _productService = productService;
+        
         _mediator = mediator;
     }
 
