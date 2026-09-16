@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.11" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
 
@@ -27,4 +28,14 @@
     <None Remove="tests\**" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\SharedResources.resx">
+      <ManifestResourceName>WarehouseManagement.API.Resources.SharedResources</ManifestResourceName>
+    </EmbeddedResource>
+
+    <EmbeddedResource Update="Resources\SharedResources.fr.resx">
+      <ManifestResourceName>WarehouseManagement.API.Resources.SharedResources.fr</ManifestResourceName>
+    </EmbeddedResource>
+  </ItemGroup>
+  
 </Project>

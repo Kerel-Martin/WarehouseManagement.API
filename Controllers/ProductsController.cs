@@ -6,6 +6,13 @@ using Warehouse.Application.Products.Commands;
 using Warehouse.Application.Products.Queries;
 using WarehouseManagement.API.Contracts;
 
+using System.Globalization;
+
+using Microsoft.Extensions.Localization;
+using WarehouseManagement.API;
+
+
+
 namespace WarehouseManagement.API.Controllers;
 
 [ApiController]
@@ -14,12 +21,14 @@ public class ProductsController : ControllerBase
 {
 
     private readonly IMediator _mediator;
+    private readonly IStringLocalizer<SharedResources> _localizer;
 
     public ProductsController(
-        IMediator mediator)
+        IMediator mediator,
+        IStringLocalizer<SharedResources> localizer)
     {
-        
         _mediator = mediator;
+        _localizer = localizer;
     }
 
     [HttpGet]
@@ -64,7 +73,7 @@ public class ProductsController : ControllerBase
 
         if (product == null)
         {
-            return NotFound();
+            return NotFound(_localizer["ProductNotFound"]);
         }
 
         return Ok(product);
@@ -257,4 +266,15 @@ public class ProductsController : ControllerBase
 
         return Ok(product);
     }
+    
+    [HttpGet("culture")]
+    public IActionResult GetCulture()
+    {
+        return Ok(new
+        {
+            Culture = CultureInfo.CurrentCulture.Name,
+            UICulture = CultureInfo.CurrentUICulture.Name
+        });
+    }
+    
 }

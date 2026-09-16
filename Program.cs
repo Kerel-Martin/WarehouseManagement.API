@@ -13,6 +13,9 @@ using WarehouseManagement.API.Middleware;
 
 using Warehouse.Application.Inventory;
 
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
+using WarehouseManagement.API.Swagger;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddMediatR(cfg =>
@@ -28,6 +31,11 @@ builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
 builder.Services.AddScoped<IProductImageRepository, ProductImageRepository>();
 builder.Services.AddScoped<IStockMovementRepository, StockMovementRepository>();
 
+builder.Services.AddLocalization(options =>
+{
+    options.ResourcesPath = "Resources";
+});
+
 builder.Services.AddControllers(options =>
     {
         options.Filters.Add<ValidateModelAttribute>();
@@ -40,7 +48,11 @@ builder.Services.AddControllers(options =>
 
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.OperationFilter<CultureHeaderOperationFilter>();
+});
 
 
 builder.Services.AddScoped<DashboardService>();
@@ -53,6 +65,25 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+var supportedCultures = new[]
+{
+    new CultureInfo("en"),
+    new CultureInfo("fr")
+};
+
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture("en"),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures
+};
+
+localizationOptions.RequestCultureProviders.Insert(
+    0,
+    new QueryStringRequestCultureProvider());
+
+app.UseRequestLocalization(localizationOptions);
 
 app.UseHttpsRedirection();
 

@@ -29,6 +29,7 @@ public class CreateProductValidator : AbstractValidator<CreateProductCommand>
 
         RuleFor(x => x.ExpiryDate)
             .GreaterThan(DateTime.UtcNow)
+            .WithErrorCode("ExpiryDateFuture")
             .WithMessage("Expiry date must be in the future.");
     }
 }
