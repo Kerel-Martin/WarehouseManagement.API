@@ -18,8 +18,12 @@ using Microsoft.AspNetCore.Localization;
 using WarehouseManagement.API.Swagger;
 
 using Serilog;
+using WarehouseManagement.API.Health;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddHealthChecks()
+    .AddCheck<ApplicationHealthCheck>("application");
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -108,5 +112,6 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseMiddleware<RequestTimingMiddleware>();
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();
