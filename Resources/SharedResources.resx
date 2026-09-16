@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ProductNotFound" xml:space="preserve">
+    <value>Product not found</value>
+  </data>
+  <data name="SupplierNotFound" xml:space="preserve">
+    <value>Supplier not found</value>
+  </data>
+  <data name="ProductCreated" xml:space="preserve">
+    <value>Product created successfully</value>
+  </data>
+  <data name="ProductUpdated" xml:space="preserve">
+    <value>Product updated successfully</value>
+  </data>
+  <data name="ValidationError" xml:space="preserve">
+    <value>One or more validation errors occurred.</value>
+  </data>
+  <data name="ExpiryDateFuture" xml:space="preserve">
+    <value>Expiry date must be in the future.</value>
+  </data>
+  <data name="SearchParameterRequired" xml:space="preserve">
+    <value>At least one search parameter is required.</value>
+  </data>
+  <data name="QuantityNegative" xml:space="preserve">
+    <value>Quantity cannot be negative.</value>
+  </data>
+  <data name="PricePositive" xml:space="preserve">
+    <value>Price must be greater than zero.</value>
+  </data>
+  <data name="NoImageUploaded" xml:space="preserve">
+    <value>No image uploaded.</value>
+  </data>
+  <data name="InvalidImageType" xml:space="preserve">
+    <value>Only JPG and PNG files are allowed.</value>
+  </data>
+  <data name="ImageTooLarge" xml:space="preserve">
+    <value>Maximum file size is 2 MB.</value>
+  </data>
+  <data name="ProductNotFoundOrArchived" xml:space="preserve">
+    <value>Product not found or product is archived.</value>
+  </data>
+  <data name="ProductSupplierAssignmentFailed" xml:space="preserve">
+    <value>Product not found, supplier not found, or product is archived.</value>
+  </data>
+</root>
+
+

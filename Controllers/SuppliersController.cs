@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using MediatR;
+using Warehouse.Application.Suppliers.Commands;
+using Warehouse.Application.Suppliers.Queries;
 using WarehouseManagement.API.Contracts;
-using WarehouseManagement.API.Models;
-using WarehouseManagement.API.Services;
 
 namespace WarehouseManagement.API.Controllers;
 
@@ -9,27 +10,32 @@ namespace WarehouseManagement.API.Controllers;
 [Route("api/[controller]")]
 public class SuppliersController : ControllerBase
 {
-    private readonly SupplierService _supplierService;
+    private readonly IMediator _mediator;
 
-    public SuppliersController(SupplierService supplierService)
+    public SuppliersController(IMediator mediator)
     {
-        _supplierService = supplierService;
+        _mediator = mediator;
     }
 
-
-    // GET: api/suppliers
     [HttpGet]
-    public IActionResult GetSuppliers()
+    public async Task<IActionResult> GetSuppliers(
+        CancellationToken cancellationToken = default)
     {
-        return Ok(_supplierService.GetAll());
+        var suppliers = await _mediator.Send(
+            new ListSuppliersQuery(),
+            cancellationToken);
+
+        return Ok(suppliers);
     }
 
-
-    // GET: api/suppliers/{id}
     [HttpGet("{id}")]
-    public IActionResult GetSupplierById(Guid id)
+    public async Task<IActionResult> GetSupplierById(
+        Guid id,
+        CancellationToken cancellationToken = default)
     {
-        var supplier = _supplierService.GetById(id);
+        var supplier = await _mediator.Send(
+            new GetSupplierByIdQuery(id),
+            cancellationToken);
 
         if (supplier == null)
         {
@@ -39,36 +45,38 @@ public class SuppliersController : ControllerBase
         return Ok(supplier);
     }
 
-
-    // POST: api/suppliers
     [HttpPost]
-    public IActionResult CreateSupplier(CreateSupplierRequest request)
+    public async Task<IActionResult> CreateSupplier(
+        CreateSupplierRequest request,
+        CancellationToken cancellationToken = default)
     {
-        var supplier = new Supplier
-        {
-            Name = request.Name,
-            Country = request.Country,
-            ContactEmail = request.ContactEmail,
-            PhoneNumber = request.PhoneNumber
-        };
+        var command = new CreateSupplierCommand(
+            request.Name,
+            request.Country,
+            request.ContactEmail,
+            request.PhoneNumber);
 
-        var createdSupplier = _supplierService.Create(supplier);
+        var id = await _mediator.Send(
+            command,
+            cancellationToken);
 
-        return Ok(createdSupplier);
+        return Ok(new { id });
     }
 
-
-    // DELETE: api/suppliers/{id}
     [HttpDelete("{id}")]
-    public IActionResult DeactivateSupplier(Guid id)
+    public async Task<IActionResult> DeactivateSupplier(
+        Guid id,
+        CancellationToken cancellationToken = default)
     {
-        var supplier = _supplierService.Deactivate(id);
+        var result = await _mediator.Send(
+            new DeactivateSupplierCommand(id),
+            cancellationToken);
 
-        if (supplier == null)
+        if (!result)
         {
             return NotFound();
         }
 
-        return Ok(supplier);
+        return Ok();
     }
 }
