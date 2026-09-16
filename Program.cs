@@ -19,8 +19,16 @@ using WarehouseManagement.API.Swagger;
 
 using Serilog;
 using WarehouseManagement.API.Health;
+using Hangfire;
+using Hangfire.MemoryStorage;
+using WarehouseManagement.API.Jobs;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddHangfire(config =>
+    config.UseMemoryStorage());
+
+builder.Services.AddHangfireServer();
 
 builder.Services.AddHealthChecks()
     .AddCheck<ApplicationHealthCheck>("application");
@@ -73,8 +81,20 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<InventoryRiskCalculator>();
+builder.Services.AddScoped<ProductExpiryJob>();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var recurringJobManager = scope.ServiceProvider
+        .GetRequiredService<IRecurringJobManager>();
+
+    recurringJobManager.AddOrUpdate<ProductExpiryJob>(
+        "product-expiry-check",
+        job => job.CheckExpiringProducts(),
+        Cron.Daily);
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -100,6 +120,8 @@ localizationOptions.RequestCultureProviders.Insert(
     new QueryStringRequestCultureProvider());
 
 app.UseRequestLocalization(localizationOptions);
+
+app.UseHangfireDashboard("/hangfire");
 
 app.UseHttpsRedirection();
 
